@@ -95,24 +95,25 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--surface
 .meta { color: var(--muted); font-size: 13px; }
 .badge { display: none; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1a0f1f; padding: 2px 7px; border-radius: 99px; background: var(--sdr-gold); background-size: 200% 100%; }
 
-/* premium: frame + glow + badge */
+/* premium: frame + glow + badge. The frame is a turning layer (transform only), so the HDR image is never repainted while it moves. */
 .premium { padding: 2px; }
-.premium::before, .premium::after {
-  content: ""; position: absolute; inset: 0; border-radius: 20px; z-index: 0;
-  background: var(--sdr-gold); background-size: 200% 100%;
-  animation: sweep 6s linear infinite;
+.fx-ring, .fx-glow { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; z-index: 0; pointer-events: none; }
+.fx-glow { inset: 6px; filter: blur(16px); opacity: .75; z-index: -1; }
+.fx-ring::before, .fx-glow::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 200%; aspect-ratio: 1;
+  translate: -50% -50%; background: var(--pink-sdr); background-size: 100% 100%;
+  animation: spin 8s linear infinite; will-change: transform;
 }
-.premium::after { inset: 6px; filter: blur(16px); opacity: .75; z-index: -1; }
 .premium .card-inner { border-color: transparent; }
-.premium .badge { display: inline-block; animation: sweep 6s linear infinite; }
+.premium .badge { display: inline-block; }
 
 @supports (dynamic-range-limit: no-limit) {
-  .premium::before, .premium::after, .premium .badge { background-image: var(--hdr-src); background-size: 200% 100%; }
+  .fx-ring::before, .fx-glow::before { background: var(--img-pink_jpg); background-size: 100% 100%; }
+  .premium .badge { background-image: var(--img-pq_jpg); background-size: 100% 100%; }
 }
-body.glow-off .premium::before, body.glow-off .premium::after, body.glow-off .premium .badge { dynamic-range-limit: standard; }
-
-@keyframes sweep { from { background-position: 0% 0; } to { background-position: 200% 0; } }
-@media (prefers-reduced-motion: reduce) { .premium::before, .premium::after, .premium .badge { animation: none; } }
+body.glow-off .fx-ring::before, body.glow-off .fx-glow::before, body.glow-off .premium .badge { dynamic-range-limit: standard; }
+body.anim-off .fx-ring::before, body.anim-off .fx-glow::before, body.anim-off .ai-btn .ring::before, body.anim-off .ai-btn .glow::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .fx-ring::before, .fx-glow::before { animation: none; } }
 
 
 /* AI button: HDR ring that runs around the edge */
@@ -124,7 +125,7 @@ body.glow-off .premium::before, body.glow-off .premium::after, body.glow-off .pr
 .ai-btn .ring::before, .ai-btn .glow::before {
   content: ""; position: absolute; left: 50%; top: 50%; width: 140%; aspect-ratio: 1;
   translate: -50% -50%; background: var(--pink-sdr); background-size: 100% 100%;
-  animation: spin 3.2s linear infinite;
+  animation: spin 3.2s linear infinite; will-change: transform;
 }
 .ai-btn .label { position: relative; z-index: 1; display: inline-flex; gap: 8px; align-items: center; padding: 13px 24px; border-radius: inherit; background: var(--surface); }
 .ai-btn .label svg { width: 18px; height: 18px; fill: #ff8cd2; }
@@ -189,13 +190,6 @@ body.glow-off .ai-btn .ring::before, body.glow-off .ai-btn .glow::before { dynam
       <div class="swatch sw-png"><div></div>PNG cICP</div>
     </div>
     <p class="note">Полоска ярче белого квадрата — формат работает в HDR. Одинаковая яркость — браузер показывает его как обычную картинку. Яркость HDR зависит от яркости экрана: на iPhone поднимите её выше середины.</p>
-    <div class="controls" style="margin-top:12px">
-      <div class="seg" role="group" aria-label="Источник HDR для ленты">
-        <button type="button" id="src-jpg" data-src="--img-pq_jpg" aria-pressed="true">Лента: JPEG</button>
-        <button type="button" id="src-avif" data-src="--img-pq_avif" aria-pressed="false">AVIF</button>
-        <button type="button" id="src-png" data-src="--img-cicp_png" aria-pressed="false">PNG</button>
-      </div>
-    </div>
   </section>
 
   <section aria-label="Сравнение">
@@ -218,6 +212,10 @@ body.glow-off .ai-btn .ring::before, body.glow-off .ai-btn .glow::before { dynam
       <div class="seg" role="group" aria-label="Свечение">
         <button type="button" id="glow-on" aria-pressed="true">Свечение вкл</button>
         <button type="button" id="glow-off" aria-pressed="false">выкл</button>
+      </div>
+      <div class="seg" role="group" aria-label="Перелив">
+        <button type="button" id="anim-on" aria-pressed="true">Перелив вкл</button>
+        <button type="button" id="anim-off" aria-pressed="false">выкл</button>
       </div>
     </div>
     <div class="feed" id="feed"></div>
@@ -264,10 +262,11 @@ const cardHtml = (p) => `
       <div class="meta">${p.city}, Ukraine</div>
     </div>
   </div>`
+const fx = '<span class="fx-glow"></span><span class="fx-ring"></span>'
 document.getElementById('feed').innerHTML = people
-  .map((p) => `<div class="card${p.premium ? ' premium' : ''}">${cardHtml(p)}</div>`)
+  .map((p) => `<div class="card${p.premium ? ' premium' : ''}">${p.premium ? fx : ''}${cardHtml(p)}</div>`)
   .join('')
-document.querySelectorAll('[data-person]').forEach((el) => { el.innerHTML = cardHtml(people[Number(el.dataset.person)]) })
+document.querySelectorAll('[data-person]').forEach((el) => { el.innerHTML = fx + cardHtml(people[Number(el.dataset.person)]) })
 
 const setPressed = (on, off) => { on.setAttribute('aria-pressed', 'true'); off.forEach((b) => b.setAttribute('aria-pressed', 'false')) }
 const glowOn = document.getElementById('glow-on')
@@ -275,11 +274,10 @@ const glowOff = document.getElementById('glow-off')
 glowOn.addEventListener('click', () => { document.body.classList.remove('glow-off'); setPressed(glowOn, [glowOff]) })
 glowOff.addEventListener('click', () => { document.body.classList.add('glow-off'); setPressed(glowOff, [glowOn]) })
 
-const srcButtons = [...document.querySelectorAll('[data-src]')]
-srcButtons.forEach((b) => b.addEventListener('click', () => {
-  document.documentElement.style.setProperty('--hdr-src', `var(${b.dataset.src})`)
-  setPressed(b, srcButtons.filter((x) => x !== b))
-}))
+const animOn = document.getElementById('anim-on')
+const animOff = document.getElementById('anim-off')
+animOn.addEventListener('click', () => { document.body.classList.remove('anim-off'); setPressed(animOn, [animOff]) })
+animOff.addEventListener('click', () => { document.body.classList.add('anim-off'); setPressed(animOff, [animOn]) })
 
 const ua = navigator.userAgent
 const isHdr = matchMedia('(dynamic-range: high)').matches
