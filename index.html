@@ -152,11 +152,19 @@ body.glow-off .ai-btn .ring::before, body.glow-off .ai-btn .glow::before { dynam
   .feed { gap: 10px; }
   .photo { font-size: 34px; }
 }
+.switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.switch a { display: flex; flex-direction: column; justify-content: center; min-height: 72px; padding: 12px 16px; border-radius: 16px; border: 2px solid #3a3544; background: #17141c; color: var(--fg); font-size: 18px; font-weight: 800; text-decoration: none; }
+.switch a small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.switch a[aria-current="page"] { border-color: #ffc446; background: #2a2210; }
 </style>
 </head>
 <body>
 
 <div class="wrap">
+  <nav class="switch" aria-label="Варианты страницы">
+    <a href="./" aria-current="page">1 · Анкеты<small>рамки и кнопки, как в продукте</small></a>
+    <a href="contrast.html">2 · Контраст<small>огромные HDR-плашки</small></a>
+  </nav>
   <header>
     <h1>HDR-подсветка премиум-анкет</h1>
     <p class="lead">Прототип для ленты анкет. Рамка, свечение и бейдж премиум-анкет нарисованы HDR-картинкой. На HDR-экране они светятся ярче белого цвета интерфейса, на обычном экране выглядят как обычный градиент.</p>

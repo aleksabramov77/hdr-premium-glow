@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HDR: контрастный вариант</title>
+<style>
+/* Black page and huge split tiles: left half is the brightest SDR colour, right half is HDR (PQ, 4000 nits). Video first: iPhone shows HDR video most reliably. */
+:root {
+  --fg: #f2eef7;
+  --muted: #a69fb3;
+  --line: #2c2833;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: #000;
+  color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 48px;
+  dynamic-range-limit: no-limit;
+}
+.wrap { max-width: 1100px; margin: 0 auto; }
+.switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.switch a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 72px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 2px solid #3a3544;
+  background: #17141c;
+  color: var(--fg);
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.switch a small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.switch a[aria-current="page"] { border-color: #ffc446; background: #2a2210; }
+h1 { font-size: 26px; line-height: 1.2; margin: 8px 0 8px; }
+h2 { font-size: 19px; margin: 32px 0 10px; }
+p { margin: 0 0 10px; color: var(--muted); }
+p strong { color: var(--fg); }
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: max(200px, 34vh);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.tile > * { position: relative; width: 100%; height: 100%; display: block; object-fit: cover; }
+.tile .label {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.half { position: relative; }
+.half video, .half img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.full { height: max(260px, 50vh); grid-template-columns: 1fr; }
+.full .half.sdr-in { position: absolute; inset: 30%; width: auto; height: auto; border-radius: 12px; }
+.tips { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 14px 0 6px; }
+.tips ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.tips li { margin-bottom: 4px; }
+.status { font-size: 13px; color: var(--muted); margin-top: 8px; }
+code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="switch" aria-label="Варианты страницы">
+    <a href="./">1 · Анкеты<small>рамки и кнопки, как в продукте</small></a>
+    <a href="contrast.html" aria-current="page">2 · Контраст<small>огромные HDR-плашки</small></a>
+  </nav>
+
+  <h1>HDR крупно: обычный белый против HDR</h1>
+  <p>Каждая плашка разделена пополам. <strong>Слева</strong> самый яркий обычный цвет, какой может показать сайт. <strong>Справа</strong> тот же цвет в HDR, записанный как 4000 нит. На HDR-экране правая половина заметно ярче левой, на обычном экране половины одинаковые.</p>
+
+  <div class="tips">
+    <strong>Как смотреть на iPhone</strong>
+    <ul>
+      <li>Откройте в Safari, не во встроенном браузере Telegram или Slack.</li>
+      <li>Поставьте яркость примерно на середину. На максимуме и на солнце у экрана нет запаса яркости, и HDR не отличается от белого.</li>
+      <li>Выключите режим энергосбережения: с ним iPhone может не показывать HDR.</li>
+      <li>Видео ниже должно само играть по кругу. Если стоит на паузе, нажмите на плашку.</li>
+    </ul>
+  </div>
+
+  <h2>1. Видео HDR10: яркость пульсирует</h2>
+  <p>Правая половина плавно разгорается от обычного белого до 4000 нит и гаснет. Видео iPhone показывает в HDR надёжнее, чем картинки.</p>
+  <div class="tile">
+    <div class="half" style="background:#fff"><span class="label">обычный #fff</span></div>
+    <div class="half"><video src="assets/pulse-white.mp4" autoplay muted loop playsinline></video><span class="label">HDR-видео</span></div>
+  </div>
+  <div class="tile">
+    <div class="half" style="background:#ffbe3c"><span class="label">обычный золотой</span></div>
+    <div class="half"><video src="assets/pulse-gold.mp4" autoplay muted loop playsinline></video><span class="label">HDR-видео</span></div>
+  </div>
+  <div class="tile">
+    <div class="half" style="background:#ff46aa"><span class="label">обычный розовый</span></div>
+    <div class="half"><video src="assets/pulse-pink.mp4" autoplay muted loop playsinline></video><span class="label">HDR-видео</span></div>
+  </div>
+  <div class="tile">
+    <div class="half" style="background:#3cdcff"><span class="label">обычный голубой</span></div>
+    <div class="half"><video src="assets/pulse-cyan.mp4" autoplay muted loop playsinline></video><span class="label">HDR-видео</span></div>
+  </div>
+
+  <h2>2. Белый внутри HDR-белого</h2>
+  <p>Большая плашка — HDR-картинка, квадрат в центре — обычный белый. На HDR-экране квадрат выглядит серым.</p>
+  <div class="tile full">
+    <div class="half"><img src="assets/white.avif" alt="HDR-белый, AVIF PQ"><span class="label">HDR AVIF, вокруг</span></div>
+    <div class="half sdr-in" style="background:#fff"></div>
+  </div>
+
+  <h2>3. Картинка AVIF PQ (Safari 26+, Chrome)</h2>
+  <div class="tile">
+    <div class="half" style="background:#fff"><span class="label">обычный #fff</span></div>
+    <div class="half"><img src="assets/white.avif" alt="HDR-белый"><span class="label">AVIF PQ</span></div>
+  </div>
+  <div class="tile">
+    <div class="half" style="background:#ffbe3c"><span class="label">обычный золотой</span></div>
+    <div class="half"><img src="assets/gold.avif" alt="HDR-золотой"><span class="label">AVIF PQ</span></div>
+  </div>
+  <div class="tile">
+    <div class="half" style="background:#ff46aa"><span class="label">обычный розовый</span></div>
+    <div class="half"><img src="assets/pink.avif" alt="HDR-розовый"><span class="label">AVIF PQ</span></div>
+  </div>
+
+  <h2>4. Картинка PNG с cICP</h2>
+  <div class="tile">
+    <div class="half" style="background:#fff"><span class="label">обычный #fff</span></div>
+    <div class="half"><img src="assets/white.png" alt="HDR-белый"><span class="label">PNG cICP</span></div>
+  </div>
+  <div class="tile">
+    <div class="half" style="background:#3cdcff"><span class="label">обычный голубой</span></div>
+    <div class="half"><img src="assets/cyan.png" alt="HDR-голубой"><span class="label">PNG cICP</span></div>
+  </div>
+
+  <p class="status" id="status"></p>
+</div>
+<script>
+(() => {
+  const isHdr = matchMedia('(dynamic-range: high)').matches;
+  const hasLimit = CSS.supports('dynamic-range-limit', 'no-limit');
+  document.getElementById('status').textContent =
+    'Экран: ' + (isHdr ? 'HDR' : 'обычный (SDR)') + ' · dynamic-range-limit: ' + (hasLimit ? 'есть' : 'нет');
+  document.querySelectorAll('video').forEach((video) => {
+    video.play().catch(() => {});
+    video.closest('.half').addEventListener('click', () => video.play());
+  });
+})();
+</script>
+</body>
+</html>
