@@ -83,6 +83,28 @@ code { font-family: var(--font-mono); font-size: 13px; background: var(--surface
 .limit-constrained { dynamic-range-limit: constrained; }
 .limit-none { dynamic-range-limit: no-limit; }
 
+/* White HDR frame: a gain-map white image (the iPhone camera format) behind a 3px gap, a soft SDR halo outside, and a narrow shine that passes once every 7 s. */
+.wcard { position: relative; border-radius: 20px; padding: 3px; isolation: isolate;
+  background: #fff url("assets/white-gainmap.jpg") center / cover;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 0 14px 2px rgba(255,255,255,.35), 0 0 36px 6px rgba(255,255,255,.12); }
+.wcard .card-inner { border: 0; border-radius: 17px; }
+.wcard .shine { position: absolute; inset: 3px; border-radius: 17px; overflow: hidden; z-index: 2; pointer-events: none; }
+.wcard .shine::before { content: ""; position: absolute; top: -50%; left: 0; width: 14%; height: 200%;
+  background: url("assets/white-gainmap.jpg") center / cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%, transparent); mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+  opacity: .55; rotate: 32deg; translate: -300% 0; animation: wshine 7s ease-in-out infinite; }
+.wcard:nth-child(2) .shine::before { animation-delay: 2.3s; }
+.wcard:nth-child(3) .shine::before { animation-delay: 4.6s; }
+@keyframes wshine { 0% { translate: -300% 0; } 12%, 100% { translate: 900% 0; } }
+body.anim-off .wcard .shine::before { animation-play-state: paused; }
+body.glow-off .wcard, body.glow-off .wcard .shine::before { dynamic-range-limit: standard; }
+@media (prefers-reduced-motion: reduce) { .wcard .shine::before { animation: none; display: none; } }
+.wfeed { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.wfeed .photo { font-size: 32px; }
+.wfeed .info { padding: 8px 9px 10px; }
+.wfeed .name { font-size: 13px; }
+.wfeed .meta { font-size: 11px; }
+
 /* feed */
 .feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .card { position: relative; border-radius: 18px; isolation: isolate; }
@@ -183,6 +205,12 @@ body.glow-off .ai-btn .ring::before, body.glow-off .ai-btn .glow::before { dynam
     <p class="note">Та же техника на кнопке AI-функции: розовая HDR-рамка бежит по кругу. Переключатель «Свечение выкл» ниже гасит и её.</p>
   </section>
 
+  <section aria-label="Белая HDR-рамка">
+    <h2>Новый вариант: белая HDR-рамка</h2>
+    <div class="wfeed" id="wfeed"></div>
+    <p class="note">Рамка светится белым ярче интерфейса, наружу идёт мягкая тень. Узкий блик проходит по каждой анкете раз в 7 секунд. Если рамка выглядит просто белой, а не ярче белого, этот экран сейчас HDR не показывает (проверка — страница «2 · Контраст»).</p>
+  </section>
+
   <section class="check" aria-label="Проверка устройства">
     <h2>Ваше устройство</h2>
     <div class="check-row"><span>HDR-экран <code>(dynamic-range: high)</code></span><span class="pill" id="c-hdr">…</span></div>
@@ -279,6 +307,9 @@ document.getElementById('feed').innerHTML = people
   .join('')
 document.querySelectorAll('[data-person]').forEach((el) => { el.innerHTML = fx + cardHtml(people[Number(el.dataset.person)]) })
 
+document.getElementById('wfeed').innerHTML = [people[0], people[3], people[6]]
+  .map((p) => `<div class="wcard"><span class="shine"></span>${cardHtml(p).replace('<span class="badge">Premium</span>', '')}</div>`)
+  .join('')
 const setPressed = (on, off) => { on.setAttribute('aria-pressed', 'true'); off.forEach((b) => b.setAttribute('aria-pressed', 'false')) }
 const glowOn = document.getElementById('glow-on')
 const glowOff = document.getElementById('glow-off')
