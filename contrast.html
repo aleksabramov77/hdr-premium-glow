@@ -76,6 +76,12 @@ p strong { color: var(--fg); }
 .tips li { margin-bottom: 4px; }
 .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
 code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 18px; overflow: hidden; margin-bottom: 6px; }
+.pair > div { position: relative; aspect-ratio: 1; background: #fff; }
+.pair img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pair .label { position: absolute; left: 8px; bottom: 8px; }
+.pair-links { font-size: 13px; margin: 0 0 16px; }
+.pair-links a { color: #ffc446; }
 </style>
 </head>
 <body>
@@ -87,6 +93,24 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
 
   <h1>HDR крупно: обычный белый против HDR</h1>
   <p>Каждая плашка разделена пополам. <strong>Слева</strong> самый яркий обычный цвет, какой может показать сайт. <strong>Справа</strong> тот же цвет в HDR, записанный как 4000 нит. На HDR-экране правая половина заметно ярче левой, на обычном экране половины одинаковые.</p>
+
+  <h2>Тест: белый рядом с белым</h2>
+  <p>Слева обычный белый цвет страницы, справа белая HDR-картинка, в 8 раз ярче белого. Если HDR работает, левый квадрат рядом с правым выглядит серым. Первый вариант — формат, в котором снимает сам iPhone (gain map).</p>
+  <div class="pair">
+    <div><span class="label">обычный #fff</span></div>
+    <div><img src="assets/white-gainmap.jpg" alt="Белая HDR-картинка, JPEG gain map"><span class="label">HDR · JPEG gain map</span></div>
+  </div>
+  <p class="pair-links"><a href="assets/white-gainmap.jpg">Открыть картинку отдельно</a></p>
+  <div class="pair">
+    <div><span class="label">обычный #fff</span></div>
+    <div><img src="assets/white-gainmap.heic" alt="Белая HDR-картинка, HEIC gain map"><span class="label">HDR · HEIC gain map</span></div>
+  </div>
+  <p class="pair-links"><a href="assets/white-gainmap.heic">Открыть картинку отдельно</a></p>
+  <div class="pair">
+    <div><span class="label">обычный #fff</span></div>
+    <div><img src="assets/white-pq.jpg" alt="Белая HDR-картинка, JPEG PQ, как у LinkedIn"><span class="label">HDR · JPEG PQ, как у LinkedIn</span></div>
+  </div>
+  <p class="pair-links"><a href="assets/white-pq.jpg">Открыть картинку отдельно</a></p>
 
   <div class="tips">
     <strong>Как смотреть на iPhone</strong>
