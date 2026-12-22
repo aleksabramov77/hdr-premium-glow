@@ -126,19 +126,19 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
   <p>Правая половина плавно разгорается от обычного белого до 4000 нит и гаснет. Видео iPhone показывает в HDR надёжнее, чем картинки.</p>
   <div class="tile">
     <div class="half" style="background:#fff"><span class="label">обычный #fff</span></div>
-    <div class="half"><video autoplay muted loop playsinline preload="auto"><source src="assets/hevc-white.mp4" type=\'video/mp4; codecs="hvc1"\'><source src="assets/av1-white.mp4" type=\'video/mp4; codecs="av01.0.04M.10"\'></video><span class="label vstate">HDR-видео</span></div>
+    <div class="half"><video autoplay muted loop playsinline preload="auto"><source src="assets/hevc-white.mp4" type='video/mp4; codecs="hvc1.2.4.L63.B0"'><source src="assets/av1-white.mp4" type='video/mp4; codecs="av01.0.04M.10"'></video><span class="label vstate">HDR-видео</span></div>
   </div>
   <div class="tile">
     <div class="half" style="background:#ffbe3c"><span class="label">обычный золотой</span></div>
-    <div class="half"><video autoplay muted loop playsinline preload="auto"><source src="assets/hevc-gold.mp4" type=\'video/mp4; codecs="hvc1"\'><source src="assets/av1-gold.mp4" type=\'video/mp4; codecs="av01.0.04M.10"\'></video><span class="label vstate">HDR-видео</span></div>
+    <div class="half"><video autoplay muted loop playsinline preload="auto"><source src="assets/hevc-gold.mp4" type='video/mp4; codecs="hvc1.2.4.L63.B0"'><source src="assets/av1-gold.mp4" type='video/mp4; codecs="av01.0.04M.10"'></video><span class="label vstate">HDR-видео</span></div>
   </div>
   <div class="tile">
     <div class="half" style="background:#ff46aa"><span class="label">обычный розовый</span></div>
-    <div class="half"><video autoplay muted loop playsinline preload="auto"><source src="assets/hevc-pink.mp4" type=\'video/mp4; codecs="hvc1"\'><source src="assets/av1-pink.mp4" type=\'video/mp4; codecs="av01.0.04M.10"\'></video><span class="label vstate">HDR-видео</span></div>
+    <div class="half"><video autoplay muted loop playsinline preload="auto"><source src="assets/hevc-pink.mp4" type='video/mp4; codecs="hvc1.2.4.L63.B0"'><source src="assets/av1-pink.mp4" type='video/mp4; codecs="av01.0.04M.10"'></video><span class="label vstate">HDR-видео</span></div>
   </div>
   <div class="tile">
     <div class="half" style="background:#3cdcff"><span class="label">обычный голубой</span></div>
-    <div class="half"><video autoplay muted loop playsinline preload="auto"><source src="assets/hevc-cyan.mp4" type=\'video/mp4; codecs="hvc1"\'><source src="assets/av1-cyan.mp4" type=\'video/mp4; codecs="av01.0.04M.10"\'></video><span class="label vstate">HDR-видео</span></div>
+    <div class="half"><video autoplay muted loop playsinline preload="auto"><source src="assets/hevc-cyan.mp4" type='video/mp4; codecs="hvc1.2.4.L63.B0"'><source src="assets/av1-cyan.mp4" type='video/mp4; codecs="av01.0.04M.10"'></video><span class="label vstate">HDR-видео</span></div>
   </div>
 
   <h2>2. Белый внутри HDR-белого</h2>
@@ -197,7 +197,7 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
     video.closest('.half').addEventListener('click', () => video.play().catch(update));
     setTimeout(update, 1500);
   });
-  const hevc = document.createElement('video').canPlayType('video/mp4; codecs="hvc1"');
+  const hevc = document.createElement('video').canPlayType('video/mp4; codecs="hvc1.2.4.L63.B0"');
   const av1 = document.createElement('video').canPlayType('video/mp4; codecs="av01.0.04M.10"');
   document.getElementById('status').textContent += ' · HEVC: ' + (hevc || 'нет') + ' · AV1: ' + (av1 || 'нет');
 })();
