@@ -83,6 +83,9 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
 .pair .note { position: absolute; inset: 0; display: grid; place-content: center; padding: 16px; text-align: center; color: var(--fg); }
 .pair-links { font-size: 13px; margin: 0 0 16px; }
 .pair-links a { color: #ffc446; }
+.pulse { position: absolute; inset: 0; animation: hdr-pulse 3s ease-in-out infinite alternate; }
+@keyframes hdr-pulse { from { opacity: 0; } to { opacity: 1; } }
+.half video[controls] { object-fit: contain; }
 </style>
 </head>
 <body>
@@ -123,8 +126,34 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
     </ul>
   </div>
 
+  <h2>Пульсация HDR-картинкой</h2>
+  <p>Правая половина плавно разгорается от обычного цвета до HDR и гаснет. Видео здесь нет: светящаяся картинка проявляется поверх обычного цвета.</p>
+  <div class="tile">
+    <div class="half" style="background:#fff"><span class="label">обычный белый</span></div>
+    <div class="half" style="background:#fff"><div class="pulse"><img src="assets/white-gainmap.jpg" alt="HDR-картинка, белый"></div><span class="label">HDR-картинка, пульсирует</span></div>
+  </div>
+  <div class="tile">
+    <div class="half" style="background:#ffbe3c"><span class="label">обычный золотой</span></div>
+    <div class="half" style="background:#ffbe3c"><div class="pulse"><img src="assets/gold.avif" alt="HDR-картинка, золотой"></div><span class="label">HDR-картинка, пульсирует</span></div>
+  </div>
+  <div class="tile">
+    <div class="half" style="background:#ff46aa"><span class="label">обычный розовый</span></div>
+    <div class="half" style="background:#ff46aa"><div class="pulse"><img src="assets/pink.avif" alt="HDR-картинка, розовый"></div><span class="label">HDR-картинка, пульсирует</span></div>
+  </div>
+
+  <h2>Проверка HDR-видео</h2>
+  <p>По правой половине должна бежать чёрная полоса: значит, видео играет. Если полоса бежит, а белое не ярче левой половины, браузер показывает видео без HDR. Попробуйте ещё открыть его на весь экран.</p>
+  <div class="tile">
+    <div class="half" style="background:#fff"><span class="label">обычный #fff</span></div>
+    <div class="half"><video controls autoplay muted loop playsinline preload="auto"><source src="assets/diag-pq.mp4" type='video/mp4; codecs="hvc1.2.4.L63.B0"'></video><span class="label vstate" style="bottom:auto;top:8px" data-title="PQ (HDR10)">PQ (HDR10)</span></div>
+  </div>
+  <div class="tile">
+    <div class="half" style="background:#fff"><span class="label">обычный #fff</span></div>
+    <div class="half"><video controls autoplay muted loop playsinline preload="auto"><source src="assets/diag-hlg.mp4" type='video/mp4; codecs="hvc1.2.4.L63.B0"'></video><span class="label vstate" style="bottom:auto;top:8px" data-title="HLG, как снимает iPhone">HLG, как снимает iPhone</span></div>
+  </div>
+
   <h2>1. Видео HDR10: яркость пульсирует</h2>
-  <p>Правая половина плавно разгорается от обычного белого до 4000 нит и гаснет. Видео iPhone показывает в HDR надёжнее, чем картинки.</p>
+  <p>Правая половина плавно разгорается от обычного белого до 4000 нит и гаснет.</p>
   <div class="tile">
     <div class="half" style="background:#fff"><span class="label">обычный #fff</span></div>
     <div class="half"><video autoplay muted loop playsinline preload="auto"><source src="assets/hevc-white.mp4" type='video/mp4; codecs="hvc1.2.4.L63.B0"'><source src="assets/av1-white.mp4" type='video/mp4; codecs="av01.0.04M.10"'></video><span class="label vstate">HDR-видео</span></div>
@@ -201,11 +230,11 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
   };
   document.querySelectorAll('video').forEach((video) => {
     const label = video.parentElement.querySelector('.vstate');
-    const update = () => { label.textContent = 'HDR-видео: ' + describe(video); };
+    const update = () => { label.textContent = (label.dataset.title || 'HDR-видео') + ': ' + describe(video); };
     ['playing', 'pause', 'error', 'loadeddata', 'stalled'].forEach((type) => video.addEventListener(type, update));
     video.querySelectorAll('source').forEach((source) => source.addEventListener('error', update));
     video.play().catch(update);
-    video.closest('.half').addEventListener('click', () => video.play().catch(update));
+    if (!video.controls) video.closest('.half').addEventListener('click', () => video.play().catch(update));
     setTimeout(update, 1500);
   });
   const hevc = document.createElement('video').canPlayType('video/mp4; codecs="hvc1.2.4.L63.B0"');
